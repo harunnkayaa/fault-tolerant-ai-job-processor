@@ -1,0 +1,25 @@
+{
+  "experiment": "exp4_worker_crash",
+  "target": "kill 1 of 2 workers mid-processing -> its pending jobs reclaimed by the other, 0 lost",
+  "measured": "victim held 4 pending msgs (4 in 'processing'); reclaimed+succeeded by survivor: 4; all jobs: 300/300 succeeded",
+  "passed": true,
+  "claim_idle_ms": 8000,
+  "victim_container": "8e7f0fcb0996",
+  "victim_consumer": "worker-8e7f0fcb0996",
+  "pending_at_kill": 4,
+  "processing_rows_at_kill": 4,
+  "reclaimed_succeeded": 4,
+  "victim_pel_after": 0,
+  "survivor_worker_reclaimed_total": 4.0,
+  "recovery_s": 39.26,
+  "status_counts": {
+    "succeeded": 300
+  },
+  "attempts_distribution": {
+    "1": 296,
+    "2": 4
+  },
+  "timed_out": false,
+  "duration_s": 53.6,
+  "finished_at": "2026-12-07T10:20:01"
+}

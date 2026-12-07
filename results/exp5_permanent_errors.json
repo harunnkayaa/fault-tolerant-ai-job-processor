@@ -1,0 +1,27 @@
+{
+  "experiment": "exp5_permanent_errors",
+  "target": "POISON -> DLQ after 1 attempt; exhausted retries -> DLQ after max_attempts; DLQ count matches",
+  "measured": "poison 20/20 DLQ attempts={'1': 20}; exhausted 10/10 DLQ attempts={'3': 10}; normal 100/100 ok; dlq_len=30",
+  "passed": true,
+  "poison_status": {
+    "dead_lettered": 20
+  },
+  "poison_attempts": {
+    "1": 20
+  },
+  "normal_status": {
+    "succeeded": 100
+  },
+  "exhausted_status": {
+    "dead_lettered": 10
+  },
+  "exhausted_attempts": {
+    "3": 10
+  },
+  "max_attempts": 3,
+  "dlq_length": 30,
+  "dlq_expected": 30,
+  "timed_out": false,
+  "duration_s": 5.0,
+  "finished_at": "2026-12-07T10:20:06"
+}

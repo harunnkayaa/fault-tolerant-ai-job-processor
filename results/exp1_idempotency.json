@@ -1,0 +1,19 @@
+{
+  "experiment": "exp1_idempotency",
+  "target": "100 concurrent identical requests -> exactly 1 job row, 1 enqueue",
+  "measured": "1 row(s), 1 distinct id(s), 1 XADD(s), codes={200: 99, 201: 1}",
+  "passed": true,
+  "requests": 100,
+  "status_codes": {
+    "200": 99,
+    "201": 1
+  },
+  "rows": 1,
+  "distinct_ids": 1,
+  "stream_entries_for_job": 1,
+  "final_status": {
+    "succeeded": 1
+  },
+  "duration_s": 0.6,
+  "finished_at": "2026-12-07T10:18:28"
+}

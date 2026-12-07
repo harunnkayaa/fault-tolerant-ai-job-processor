@@ -1,0 +1,40 @@
+{
+  "experiment": "exp6_scaling",
+  "target": "2 workers vs 1: higher throughput, lower p95 latency",
+  "measured": "1w: 29.206 jobs/s p95=12.106s | 2w: 59.315 jobs/s p95=3.051s | speedup x2.03",
+  "passed": true,
+  "jobs": 500,
+  "one_worker": {
+    "n": 500,
+    "p50_s": 6.703,
+    "p95_s": 12.106,
+    "p99_s": 12.66,
+    "max_s": 12.854,
+    "span_s": 17.12,
+    "throughput_jobs_per_s": 29.206,
+    "processing_span_s": 17.095,
+    "processing_throughput_jobs_per_s": 29.249,
+    "status_counts": {
+      "succeeded": 500
+    },
+    "timed_out": false
+  },
+  "two_workers": {
+    "n": 500,
+    "p50_s": 1.754,
+    "p95_s": 3.051,
+    "p99_s": 3.185,
+    "max_s": 3.291,
+    "span_s": 8.43,
+    "throughput_jobs_per_s": 59.315,
+    "processing_span_s": 8.412,
+    "processing_throughput_jobs_per_s": 59.439,
+    "status_counts": {
+      "succeeded": 500
+    },
+    "timed_out": false
+  },
+  "speedup": 2.03,
+  "duration_s": 42.8,
+  "finished_at": "2026-12-07T10:20:49"
+}

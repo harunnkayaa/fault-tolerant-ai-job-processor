@@ -1,0 +1,118 @@
+name: ftjobs
+
+# Common env for app containers (inside the compose network services are addressed by name).
+x-app-env: &app-env
+  DATABASE_URL: postgresql://jobs:jobs@postgres:5432/jobs
+  REDIS_URL: redis://redis:6379/0
+  MOCK_LLM_URL: http://mock-llm:8100
+  LLM_BACKEND: ${LLM_BACKEND:-mock}
+  OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+  OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:1b}
+  LLM_TIMEOUT_S: ${LLM_TIMEOUT_S:-5.0}
+  DEFAULT_MAX_ATTEMPTS: ${DEFAULT_MAX_ATTEMPTS:-4}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: jobs
+      POSTGRES_PASSWORD: jobs
+      POSTGRES_DB: jobs
+    ports:
+      - "15432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jobs -d jobs"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "16379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  mock-llm:
+    build: .
+    image: ftjobs-app:latest
+    command: ["uvicorn", "app.mock_llm.main:app", "--host", "0.0.0.0", "--port", "8100"]
+    environment:
+      <<: *app-env
+      MOCK_FAILURE_RATE: ${MOCK_FAILURE_RATE:-0.0}
+      MOCK_RATE_LIMIT_RATE: ${MOCK_RATE_LIMIT_RATE:-0.0}
+      MOCK_TIMEOUT_RATE: ${MOCK_TIMEOUT_RATE:-0.0}
+      MOCK_LATENCY_MS_MIN: ${MOCK_LATENCY_MS_MIN:-50}
+      MOCK_LATENCY_MS_MAX: ${MOCK_LATENCY_MS_MAX:-200}
+      MOCK_RETRY_AFTER_S: ${MOCK_RETRY_AFTER_S:-1}
+      MOCK_SEED: ${MOCK_SEED:-42}
+    ports:
+      - "18100:8100"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8100/healthz', timeout=2).status == 200 else 1)"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+    restart: unless-stopped
+
+  api:
+    build: .
+    image: ftjobs-app:latest
+    command: ["uvicorn", "app.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      <<: *app-env
+    ports:
+      - "18000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/healthz', timeout=2).status == 200 else 1)"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+    restart: unless-stopped
+
+  worker:
+    # No container_name and no published ports so it can be scaled: --scale worker=2
+    build: .
+    image: ftjobs-app:latest
+    command: ["python", "-m", "app.worker.main"]
+    environment:
+      <<: *app-env
+      # WORKER_ID defaults to worker-<hostname> (container id) -> unique per replica
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-4}
+      RETRY_BASE_DELAY_MS: ${RETRY_BASE_DELAY_MS:-500}
+      RETRY_MAX_DELAY_MS: ${RETRY_MAX_DELAY_MS:-30000}
+      # keep CLAIM_IDLE_MS > LLM_TIMEOUT_S*1000 + max LLM latency (else healthy slow jobs get reclaimed)
+      CLAIM_IDLE_MS: ${CLAIM_IDLE_MS:-15000}
+      RECONCILE_AFTER_S: ${RECONCILE_AFTER_S:-10}
+      WORKER_METRICS_PORT: ${WORKER_METRICS_PORT:-9100}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mock-llm:
+        condition: service_healthy
+    stop_grace_period: 35s   # worker drains in-flight jobs for up to 30s on SIGTERM
+    restart: "no"
+
+volumes:
+  pgdata:
+  redisdata:

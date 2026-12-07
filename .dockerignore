@@ -1,0 +1,13 @@
+.venv
+.git
+.agents
+**/__pycache__
+**/*.pyc
+.pytest_cache
+data
+results
+docs
+tests
+scripts
+locustfile.py
+*.md

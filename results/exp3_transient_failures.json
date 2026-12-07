@@ -1,0 +1,48 @@
+{
+  "experiment": "exp3_transient_failures",
+  "target": "20% transient LLM failures -> 100% eventually succeed",
+  "measured": "500/500 succeeded; attempts dist={'1': 397, '2': 79, '3': 18, '4': 5, '5': 1}; observed failure rate=0.211",
+  "passed": true,
+  "mock_config": {
+    "failure_rate": 0.2,
+    "rate_limit_rate": 0.0,
+    "timeout_rate": 0.0,
+    "latency_ms_min": 50,
+    "latency_ms_max": 200,
+    "retry_after_s": 1,
+    "timeout_sleep_s": 7.0,
+    "seed": 42
+  },
+  "max_attempts": 8,
+  "status_counts": {
+    "succeeded": 500
+  },
+  "attempts_distribution": {
+    "1": 397,
+    "2": 79,
+    "3": 18,
+    "4": 5,
+    "5": 1
+  },
+  "attempt_outcomes": {
+    "transient_error": 134,
+    "succeeded": 500
+  },
+  "observed_attempt_failure_rate": 0.211,
+  "mock_stats": {
+    "error_503": 134,
+    "ok": 500
+  },
+  "latency": {
+    "n": 500,
+    "p50_s": 2.046,
+    "p95_s": 5.362,
+    "p99_s": 9.158,
+    "max_s": 13.897,
+    "span_s": 17.016,
+    "throughput_jobs_per_s": 29.384
+  },
+  "timed_out": false,
+  "duration_s": 17.7,
+  "finished_at": "2026-12-07T10:19:08"
+}

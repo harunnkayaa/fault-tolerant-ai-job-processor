@@ -1,0 +1,31 @@
+{
+  "experiment": "exp2_no_loss",
+  "target": "1000 jobs submitted -> 0 lost (rows == 1000, all succeeded|dead_lettered)",
+  "measured": "1000 rows, 1000/1000 terminal, lost=0 ({'succeeded': 1000})",
+  "passed": true,
+  "submitted": 1000,
+  "status_codes": {
+    "201": 1000
+  },
+  "rows": 1000,
+  "status_counts": {
+    "succeeded": 1000
+  },
+  "lost": 0,
+  "timed_out": false,
+  "submit_seconds": 14.8,
+  "latency": {
+    "n": 1000,
+    "p50_s": 2.951,
+    "p95_s": 6.473,
+    "p99_s": 7.049,
+    "max_s": 7.211,
+    "span_s": 21.921,
+    "throughput_jobs_per_s": 45.618
+  },
+  "attempts_distribution": {
+    "1": 1000
+  },
+  "duration_s": 22.6,
+  "finished_at": "2026-12-07T10:18:50"
+}
